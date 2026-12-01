@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HoneyChain Studio · Certificación de Pureza y Calidad de Miel</title>
+<meta name="description" content="Demo interactiva on-chain vs off-chain: certificación inmutable de pureza de miel con Solidity, humedad, HMF y delta de carbono." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none"><path d="M24 3 41 13v20L24 43 7 33V13L24 3Z" stroke="currentColor" stroke-width="2.4"/><path d="M24 14.5 32.5 19.5v10L24 34.5 15.5 24.5v-10L24 14.5Z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.6"/></svg>
+    </div>
+    <div class="brand-copy">
+      <h1>HoneyChain <span>Studio</span></h1>
+      <p>Certificación de pureza y calidad de miel · On-Chain vs. Off-Chain</p>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <div class="role-switch" id="roleSwitch" role="group" aria-label="Seleccionar rol">
+      <button type="button" class="role-pill is-active" data-role="coop" title="Registra el lote cosechado">Cooperativa</button>
+      <button type="button" class="role-pill" data-role="lab" title="Analiza y certifica la miel">Laboratorio</button>
+      <button type="button" class="role-pill" data-role="buyer" title="Verifica el dictamen y compra">Comprador</button>
+    </div>
+
+    <div class="mode-switch" role="group" aria-label="Modo de ejecución">
+      <button type="button" class="seg-btn is-active" data-mode="local">EVM local</button>
+      <button type="button" class="seg-btn" data-mode="metamask">MetaMask</button>
+    </div>
+
+    <button type="button" class="btn ghost" id="btnCode">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Ver contrato Solidity
+    </button>
+    <button type="button" class="btn ghost" id="btnReset">Reiniciar demo</button>
+  </div>
+</header>
+
+<div class="mm-bar" id="mmBar" hidden>
+  <div class="mm-left">
+    <span class="mm-dot"></span>
+    <span id="mmAddress">No conectado</span>
+  </div>
+  <div class="mm-right">
+    <input class="mm-input" id="mmContract" type="text" placeholder="Dirección del contrato desplegado (0x…)" spellcheck="false" />
+    <button type="button" class="btn small" id="btnConnect">Conectar MetaMask</button>
+    <span class="mm-status" id="mmStatus">Conecta una wallet con el contrato desplegado.</span>
+  </div>
+</div>
+
+<section class="flow" id="flowSteps" aria-label="Flujo de la demo">
+  <div class="step" data-step="1">
+    <span class="step-num">1</span>
+    <div class="step-copy"><strong>Cosecha y registro</strong><small>La cooperativa registra el lote y solicita el análisis</small></div>
+  </div>
+  <div class="step" data-step="2">
+    <span class="step-num">2</span>
+    <div class="step-copy"><strong>Análisis de laboratorio</strong><small>Informe completo off-chain; al contrato viajan 3 valores + hash</small></div>
+  </div>
+  <div class="step" data-step="3">
+    <span class="step-num">3</span>
+    <div class="step-copy"><strong>Dictamen inmutable</strong><small>El contrato evalúa humedad, HMF y δ¹³C escalados ×10</small></div>
+  </div>
+  <div class="step" data-step="4">
+    <span class="step-num">4</span>
+    <div class="step-copy"><strong>Compra del lote</strong><small>El comprador solo puede aceptar si existe certificado</small></div>
+  </div>
+  <p class="flow-guide" id="flowGuide">Selecciona la <b>Cooperativa</b> y registra un lote para comenzar.</p>
+</section>
+
+<main class="stage">
+
+  <!-- ═════════════════════════ ON-CHAIN ═════════════════════════ -->
+  <section class="panel panel-chain" aria-label="Registro on-chain">
+    <header class="panel-head">
+      <div class="panel-title">
+        <span class="panel-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 7.5 16.5 10v4L12 16.5 7.5 14v-4L12 7.5Z" fill="currentColor" fill-opacity=".35"/></svg>
+        </span>
+        <div>
+          <h2>Registro On-Chain</h2>
+          <p>Estado inmutable · evidencia auditable</p>
+        </div>
+      </div>
+      <span class="chain-tag" id="chainTag">HoneyChainTracker.sol</span>
+    </header>
+
+    <div class="state-strip">
+      <span class="state-badge s-none" id="stateBadge">Sin lote</span>
+      <p id="stateText">Aún no hay lote registrado en el contrato.</p>
+      <span class="batch-chip" id="batchLabel">— sin lote —</span>
+    </div>
+
+    <ul class="actors">
+      <li class="actor-row" data-role-row="coop">
+        <span class="actor-tag t-coop">COOP</span>
+        <div class="actor-copy"><strong>Cooperativa Apícola</strong><code id="addrCoop">0x…</code></div>
+      </li>
+      <li class="actor-row" data-role-row="lab">
+        <span class="actor-tag t-lab">LAB</span>
+        <div class="actor-copy"><strong>Laboratorio Certificado</strong><code id="addrLab">0x…</code></div>
+      </li>
+      <li class="actor-row" data-role-row="buyer">
+        <span class="actor-tag t-buyer">BUY</span>
+        <div class="actor-copy"><strong>Comprador</strong><code id="addrBuyer">0x…</code></div>
+      </li>
+    </ul>
+
+    <div class="verdict-card">
+      <div class="mini-head">
+        <h3>Dictamen oficial del contrato</h3>
+        <span class="mini-tag">enteros ×10</span>
+      </div>
+
+      <div class="rule-chips">
+        <code>humidityX10 &lt;= 200</code>
+        <code>hmfX10 &lt;= 400</code>
+        <code>deltaC13X10 &lt;= -245</code>
+      </div>
+
+      <ul class="param-list">
+        <li class="param-row" data-param="humidity">
+          <div class="param-name"><strong>Humedad</strong><small>límite ≤ 20.0 %</small></div>
+          <span class="param-value" id="humVal">—</span>
+          <span class="param-flag f-none" id="humFlag">Sin datos</span>
+        </li>
+        <li class="param-row" data-param="hmf">
+          <div class="param-name"><strong>HMF</strong><small>límite ≤ 40.0 mg/kg</small></div>
+          <span class="param-value" id="hmfVal">—</span>
+          <span class="param-flag f-none" id="hmfFlag">Sin datos</span>
+        </li>
+        <li class="param-row" data-param="d13c">
+          <div class="param-name"><strong>δ¹³C</strong><small>límite ≤ −24.5 ‰</small></div>
+          <span class="param-value" id="d13cVal">—</span>
+          <span class="param-flag f-none" id="d13cFlag">Sin datos</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="cert-card" id="certCard">
+      <div class="mini-head">
+        <h3>Certificado del lote</h3>
+        <span class="cert-state" id="certState">sin emitir</span>
+      </div>
+      <p class="cert-empty" id="certEmpty">El certificado aparecerá cuando el laboratorio envíe el análisis y el lote sea aprobado.</p>
+      <div class="cert-body" id="certBody" hidden>
+        <div class="kv"><span>Huella del informe</span><code id="certHash">0x…</code></div>
+        <div class="kv"><span>Timestamp</span><code id="certTime">—</code></div>
+        <div class="kv"><span>Firma del laboratorio</span><code id="certSig">—</code></div>
+        <div class="kv"><span>Accepted by BUY</span><code id="certPurchase">pendiente</code></div>
+      </div>
+    </div>
+
+    <div class="console-card">
+      <div class="mini-head">
+        <h3>Consola EVM</h3>
+        <span class="mini-tag" id="evmCount">0 eventos</span>
+      </div>
+      <div class="evm-log" id="evmLog" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════ OFF-CHAIN ═════════════════════════ -->
+  <section class="panel panel-off" aria-label="Operación off-chain">
+    <header class="panel-head">
+      <div class="panel-title">
+        <span class="panel-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v5h5M10 13h6M10 17h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <div>
+          <h2>Operación Off-Chain</h2>
+          <p>Informe técnico completo · costo de gas ≈ 0</p>
+        </div>
+      </div>
+      <span class="chain-tag tag-off">laboratorio</span>
+    </header>
+
+    <div class="presets">
+      <div class="mini-head">
+        <h3>Panel de simulación · presets de exposición</h3>
+        <span class="mini-tag">1 clic = formulario cargado</span>
+      </div>
+      <div class="preset-grid">
+        <button type="button" class="preset preset-pure" id="presetPure">
+          <span class="preset-top"><strong>Preset 1 — Miel 100 % pura</strong><em class="preset-badge ok">Certifica</em></span>
+          <span class="preset-values">17.8 % · 18.5 mg/kg · −26.2 ‰</span>
+          <span class="preset-note">Perfil isotópico floral de páramo → certificado válido.</span>
+        </button>
+        <button type="button" class="preset preset-fake" id="presetFake">
+          <span class="preset-top"><strong>Preset 2 — Adulterada con jarabe</strong><em class="preset-badge bad">Rechaza</em></span>
+          <span class="preset-values">18.2 % · 22.0 mg/kg · −19.4 ‰</span>
+          <span class="preset-note">δ¹³C típico de azúcares C4 → venta bloqueada.</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="off-grid">
+      <div class="control-card">
+        <div class="mini-head">
+          <h3>Panel activo · <span id="activeRoleName">Cooperativa</span></h3>
+          <span class="mini-tag">off-chain</span>
+        </div>
+        <p class="signer"><span>Signer</span><code id="signerAddr">0x…</code></p>
+
+        <div class="actor-panel" data-panel="coop">
+          <label class="field"><span>Nombre del lote</span><input id="batchInput" type="text" value="Miel Multifloral #204" maxlength="60" /></label>
+          <label class="field"><span>Cantidad (kg)</span><input id="kgInput" type="number" min="1" step="1" value="250" /></label>
+          <button type="button" class="btn primary block" id="btnRegister">Registrar lote y solicitar análisis</button>
+          <p class="hint">La cooperativa solo puede registrar un lote por despliegue del contrato.</p>
+        </div>
+
+        <div class="actor-panel" data-panel="lab" hidden>
+          <div class="field-grid">
+            <label class="field"><span>Humedad (%)</span><input id="humInput" type="number" min="0" max="60" step="0.1" value="17.8" /></label>
+            <label class="field"><span>HMF (mg/kg)</span><input id="hmfInput" type="number" min="0" max="200" step="0.1" value="18.5" /></label>
+            <label class="field"><span>δ¹³C (‰)</span><input id="deltaInput" type="number" min="-40" max="0" step="0.1" value="-26.2" /></label>
+          </div>
+          <label class="field"><span>Origen floral</span><input id="floralInput" type="text" value="Multifloral de páramo · Cundinamarca" maxlength="80" /></label>
+          <label class="field"><span>Notas del químico</span><textarea id="notesInput" rows="2">Perfil isotópico consistente con néctar floral de páramo. Sin residuos de jarabes C4.</textarea></label>
+          <button type="button" class="btn primary block" id="btnCertify">Generar informe y certificar on-chain</button>
+          <p class="hint">El informe completo queda off-chain; al contrato solo viajan 3 enteros + el SHA-256 del informe.</p>
+        </div>
+
+        <div class="actor-panel" data-panel="buyer" hidden>
+          <p class="buyer-status" id="buyerHint">Esperando el dictamen del laboratorio…</p>
+          <button type="button" class="btn primary block" id="btnBuy" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1.2 12H7.2L6 7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span id="buyLabel">Aceptar y comprar lote</span>
+          </button>
+          <p class="hint">La compra solo se habilita si el contrato emitió <b>CertificateIssued</b>.</p>
+        </div>
+      </div>
+
+      <div class="audit-card">
+        <div class="mini-head">
+          <h3>Verificador de integridad</h3>
+          <span class="mini-tag">SHA-256</span>
+        </div>
+        <p class="audit-copy">El contrato no guarda el informe: solo su huella. Descarga el JSON y comprueba que coincide con el <code>reportHash</code> on-chain.</p>
+        <div class="audit-actions">
+          <button type="button" class="btn small" id="btnDownload" disabled>Descargar informe JSON</button>
+          <button type="button" class="btn small gold" id="btnVerify" disabled>Verificar integridad</button>
+        </div>
+        <p class="audit-empty" id="verifyEmpty">Disponible cuando exista un informe emitido por el laboratorio.</p>
+        <ul class="verify-list" id="verifyList" hidden>
+          <li class="verify-row" data-v="hash"><span>Huella del informe</span><span class="param-flag f-none" id="vHashFlag">—</span></li>
+          <li class="verify-row" data-v="sig"><span>Firma del laboratorio</span><span class="param-flag f-none" id="vSigFlag">—</span></li>
+          <li class="verify-row" data-v="size"><span>Tamaño off-chain / on-chain</span><code id="vSize">—</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="report-card">
+      <div class="mini-head">
+        <h3>Informe técnico off-chain</h3>
+        <span class="mini-tag" id="reportTag">documento completo</span>
+      </div>
+      <p class="report-empty" id="reportEmpty">Genera un análisis desde el panel del <b>Laboratorio</b> (o carga un preset) para ver aquí el informe completo con cromatografía, espectrometría y notas del químico.</p>
+
+      <article class="report-doc" id="reportDoc" hidden>
+        <header class="doc-head">
+          <div>
+            <span class="doc-kicker">CERTIFICADO DE ANÁLISIS</span>
+            <h4 id="docReportId">LAB-HNY-0000</h4>
+            <p id="docMeta">—</p>
+          </div>
+          <div class="doc-seal" id="docSeal">LAB</div>
+        </header>
+        <div class="doc-facts">
+          <div><span>Lote</span><strong id="docBatch">—</strong></div>
+          <div><span>Origen floral</span><strong id="docFloral">—</strong></div>
+          <div><span>Analista</span><strong id="docAnalyst">—</strong></div>
+        </div>
+        <table class="doc-table">
+          <thead><tr><th>Parámetro</th><th>Resultado</th><th>Límite</th><th>Dictamen</th></tr></thead>
+          <tbody id="docParams"></tbody>
+        </table>
+        <div class="doc-spectrum">
+          <div class="doc-subhead"><span>Cromatografía / espectrometría</span><em id="docSpectrumNote">—</em></div>
+          <canvas id="spectrum" height="150"></canvas>
+        </div>
+        <div class="doc-notes">
+          <div class="doc-subhead"><span>Notas del químico</span></div>
+          <p id="docNotes">—</p>
+        </div>
+        <footer class="doc-foot">
+          <div class="kv"><span>SHA-256 del informe</span><code id="docHash">—</code></div>
+          <div class="kv"><span>Firma</span><code id="docSig">—</code></div>
+        </footer>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot">
+  <span>HoneyChain Studio · demo educativa</span>
+  <span>Solidity ^0.8.24 · reglas inmutables · datos personales y PDF nunca suben a la cadena</span>
+</footer>
+
+<!-- ═════════════════════════ MODAL CONTRATO ═════════════════════════ -->
+<div class="modal" id="codeModal" aria-hidden="true" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="Código fuente del contrato">
+    <header class="modal-head">
+      <div>
+        <h3>HoneyChainTracker.sol</h3>
+        <p>La línea resaltada en <span class="hl-key">cian</span> es la que se ejecutó · <span class="hl-key err">rojo</span> si revirtió.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn small" id="btnCopyCode">Copiar</button>
+        <button type="button" class="btn small" id="btnDownloadSol">Descargar .sol</button>
+        <button type="button" class="icon-btn" id="btnCloseCode" aria-label="Cerrar">✕</button>
+      </div>
+    </header>
+    <div class="ctor-box">
+      <span>Constructor</span>
+      <code id="ctorArgs">(address coop_, address lab_, address buyer_)</code>
+    </div>
+    <pre class="code-view" id="solCode"></pre>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="contract-source.js"></script>
+<script src="honey-sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
