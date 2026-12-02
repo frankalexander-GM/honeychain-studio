@@ -1,12 +1,12 @@
-// HoneyChain EVM Sim — réplica exacta en JavaScript de las reglas de HoneyChainTracker.sol.
-// Se usa en el navegador (window.HoneyChain) y en Node (module.exports) para pruebas.
+
+
 (function (root) {
   'use strict';
 
   const STATES = ['None', 'PendingAnalysis', 'Certified', 'Rejected'];
-  const MAX_HUMIDITY_X10 = 200; // 20.0 %
-  const MAX_HMF_X10 = 400; // 40.0 mg/kg
-  const MAX_DELTA_C13_X10 = -245; // -24.5 ‰
+  const MAX_HUMIDITY_X10 = 200;
+  const MAX_HMF_X10 = 400;
+  const MAX_DELTA_C13_X10 = -245;
 
   class ChainRevert extends Error {
     constructor(message, txHash, block) {
@@ -39,7 +39,7 @@
     reset() {
       this.batchName = '';
       this.batchKg = 0;
-      this.state = 0; // None
+      this.state = 0;
       this.purchased = false;
       this.results = null;
       this.humidityOk = null;
@@ -68,7 +68,6 @@
       return evt;
     }
 
-    // Paso 1 — Cooperativa registra el lote cosechado
     submitBatch(sender, name, kg) {
       const meta = this._beginTx();
       const from = String(sender || '').toLowerCase();
@@ -88,13 +87,12 @@
 
       this.batchName = clean;
       this.batchKg = kg;
-      this.state = 1; // PendingAnalysis;
+      this.state = 1;
 
       const evt = this._emit('BatchSubmitted', { batchName: clean, kg, coop: this.actors.coop }, meta, 41203, from);
       return { ...meta, events: [evt], state: this.state, gasUsed: 41203 };
     }
 
-    // Pasos 2 y 3 — El laboratorio envía los 3 parámetros + hash del informe
     submitLabResults(sender, humidityX10, hmfX10, deltaC13X10, reportHash, labSignature, timestamp) {
       const meta = this._beginTx();
       const from = String(sender || '').toLowerCase();
@@ -145,7 +143,7 @@
 
       let gas = 68410;
       if (this.humidityOk && this.hmfOk && this.deltaC13Ok) {
-        this.state = 2; // Certified
+        this.state = 2;
         events.push(
           this._emit(
             'CertificateIssued',
@@ -157,7 +155,7 @@
         );
         gas += 31220;
       } else {
-        this.state = 3; // Rejected
+        this.state = 3;
         const failedRule = !this.humidityOk
           ? 'Humedad > 20.0 %'
           : !this.hmfOk
@@ -169,7 +167,6 @@
       return { ...meta, events, state: this.state, gasUsed: gas };
     }
 
-    // Paso 4 — Comprador acepta el lote (solo si está certificado)
     acceptBatch(sender) {
       const meta = this._beginTx();
       const from = String(sender || '').toLowerCase();
@@ -197,7 +194,6 @@
     }
   }
 
-  // ─────────────────────────── SHA-256 ───────────────────────────
   const K = new Uint32Array([
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
     0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
@@ -265,13 +261,12 @@
         const digest = await root.crypto.subtle.digest('SHA-256', data);
         return '0x' + toHex(new Uint8Array(digest));
       } catch (_) {
-        /* fallback abajo */
+
       }
     }
     return '0x' + sha256Bytes(data);
   }
 
-  // Payload exacto que firma el laboratorio off-chain (misma cadena para verificar).
   function buildLabPayload(batchName, humidityX10, hmfX10, deltaC13X10, timestamp, lab) {
     return (
       'HONEY-LAB|batch=' +

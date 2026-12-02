@@ -1,4 +1,4 @@
-// Generado automáticamente desde HoneyChainTracker.sol — no editar a mano.
+
 window.HONEY_SOLIDITY = String.raw`// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 

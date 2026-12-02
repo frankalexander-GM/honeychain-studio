@@ -1,7 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════
-   HoneyChain Studio — lógica de la demo
-   EVM local (simulador) + MetaMask opcional + informe off-chain
-   ═══════════════════════════════════════════════════════════════ */
+
 (function () {
   'use strict';
 
@@ -224,8 +221,6 @@
     String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const readNum = (el) => Number(String(el.value).replace(',', '.').trim());
 
-  /* ───────────────────────── UI básica ───────────────────────── */
-
   function setRole(role) {
     S.role = role;
     rolePills.forEach((b) => b.classList.toggle('is-active', b.dataset.role === role));
@@ -290,8 +285,6 @@
     els.btnBuy.disabled = busy || els.btnBuy.disabled;
     if (!busy) renderBuyer();
   }
-
-  /* ───────────────────────── Render on-chain ───────────────────────── */
 
   function setParamRow(param, valueEl, flagEl, x10, ok) {
     const row = valueEl.closest('.param-row');
@@ -596,8 +589,6 @@
     updateLogCount();
   }
 
-  /* ───────────────────────── Consola ───────────────────────── */
-
   function updateLogCount() {
     const n = els.evmLog.querySelectorAll('.log-line').length;
     els.evmCount.textContent = n === 0 ? '0 eventos' : n === 1 ? '1 evento' : `${n} eventos`;
@@ -658,8 +649,6 @@
     toast('Transacción revertida', msg, 'error');
     setHighlightRevert(msg);
   }
-
-  /* ───────────────────────── Eventos ───────────────────────── */
 
   function describeEvent(evt) {
     const a = evt.args || {};
@@ -729,8 +718,6 @@
     addLogLine(style.cls, style.pill, describeEvent(evt) + meta);
     renderAll();
   }
-
-  /* ───────────────────────── Código Solidity ───────────────────────── */
 
   const TOKEN_RE =
     /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|\b(contract|function|event|struct|enum|constructor|modifier|returns|return|require|emit|if|else|public|external|internal|private|pure|view|immutable|constant|memory|calldata|indexed|pragma|is|new)\b|\b(uint16|uint32|uint64|uint256|int256|uint8|address|string|bytes32|bytes|bool)\b|\b([0-9]+)\b/g;
@@ -825,8 +812,6 @@
     document.body.classList.remove('modal-open');
   }
 
-  /* ───────────────────────── Informe off-chain ───────────────────────── */
-
   function getActors() {
     return S.chain.actors || ADDRESSES;
   }
@@ -887,8 +872,6 @@
       notes: els.notesInput.value.trim() || 'Sin observaciones del químico.',
     };
   }
-
-  /* ───────────────────────── Acciones ───────────────────────── */
 
   async function actCreate() {
     if (S.busy) return;
@@ -1034,8 +1017,6 @@
     }
   }
 
-  /* ───────────────────────── Verificación y descarga ───────────────────────── */
-
   async function verifyReport() {
     if (!S.report || !S.chain.results) return;
     setBusy(true);
@@ -1089,8 +1070,6 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1200);
   }
-
-  /* ───────────────────────── MetaMask ───────────────────────── */
 
   function requireMM() {
     if (!S.mm.signer || !S.mm.contract) {
@@ -1240,8 +1219,6 @@
     return map[id] || 'Red ' + id;
   }
 
-  /* ───────────────────────── Presets y reset ───────────────────────── */
-
   function loadPreset(kind) {
     if (S.busy) return;
     const p = PRESETS[kind];
@@ -1282,8 +1259,6 @@
     renderAll();
     toast('Demo reiniciada', 'Contrato local en estado None y formularios restaurados.', 'info');
   }
-
-  /* ───────────────────────── Binding ───────────────────────── */
 
   function bind() {
     rolePills.forEach((b) => b.addEventListener('click', () => setRole(b.dataset.role)));
